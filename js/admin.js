@@ -1,5 +1,5 @@
 /* Gestão do site (#gestao). Rascunho guardado neste navegador; "Publicar" grava um único commit no GitHub (API Git Data).
-   O token fica só em localStorage deste navegador: nunca no repositório. */
+   O token fica só em localStorage deste navegador — nunca no repositório. */
 (function () {
   const root = document.getElementById("admin-root");
   const K_DRAFT = "lri_admin_draft", K_GH = "lri_admin_gh", K_BASE = "lri_admin_base";
@@ -126,7 +126,7 @@
   const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
   // ---- secções
-  const SECTIONS = [["resumo", "Início", "🏠"], ["paginas", "Páginas e menu", "🧭"], ["graficos", "Blocos e conteúdo", "🧩"], ["textos", "Textos", "✏️"], ["imagens", "Imagens", "🖼️"], ["documentos", "Documentos", "📄"], ["aparencia", "Aparência e aviso", "🎨"], ["indicadores", "Indicadores", "🌿"], ["ligacoes", "Ligações de dados", "🔗"], ["contacto", "Contacto", "✉️"], ["publicar", "Publicar", "🚀"], ["github", "Ligação GitHub", "🔑"]];
+  const SECTIONS = [["resumo", "Início", "🏠"], ["paginas", "Páginas e menu", "🧭"], ["graficos", "Blocos e conteúdo", "🧩"], ["textos", "Textos", "✏️"], ["imagens", "Imagens", "🖼️"], ["documentos", "Documentos", "📄"], ["aparencia", "Aparência e aviso", "🎨"], ["indicadores", "Indicadores", "🌿"], ["ligacoes", "Ligações de dados", "🔗"], ["contacto", "Contacto", "✉️"], ["copias", "Cópia de segurança", "🛟"], ["publicar", "Publicar", "🚀"], ["github", "Ligação GitHub", "🔑"]];
   const BLOCK_TYPES = { chart: ["📈", "Gráfico"], table: ["📋", "Tabela"], text: ["📝", "Texto"], cards: ["🗂️", "Cartões"], kpis: ["🔢", "Números em destaque"], image: ["🖼️", "Fotografia"], embed: ["▶️", "Vídeo ou mapa incorporado"], button: ["🔘", "Botão"], accordion: ["❓", "Perguntas frequentes"], divider: ["➖", "Separador"] };
   let blkFilter = "*", textQ = "";
   const pageList = () => [["dashboard", "Dashboard"], ["sobre", "Sobre o LRI"], ["contacto", "Contacto"]].concat(D.site.pages.map((p) => ["p:" + p.id, "Página: " + ((p.title && p.title.pt) || p.id)]));
@@ -164,7 +164,7 @@
     resumo() {
       const g = GH(), n = D.docs.documents.length, nb = D.site.blocks.custom.length, np = D.site.pages.length;
       const tile = (k, ic, t, d) => `<a class="adm-tile" href="#gestao/${k}"><div class="ic">${ic}</div><b>${t}</b><span>${d}</span></a>`;
-      return `<div class="adm-hero"><h1>Olá! Bem-vindo à gestão do portal</h1><p>Mude textos, crie páginas e blocos, carregue documentos e fotografias, ajuste cores e ligações: sem programar.</p></div>
+      return `<div class="adm-hero"><h1>Olá! Bem-vindo à gestão do portal</h1><p>Mude textos, crie páginas e blocos, carregue documentos e fotografias, ajuste cores e ligações — sem programar.</p></div>
         <div class="adm-steps"><div class="adm-step"><b class="n">1</b><div><b>Edite</b><br><small class="muted">páginas, blocos, textos, imagens</small></div></div>
           <div class="adm-step"><b class="n">2</b><div><b>Pré-visualize</b><br><small class="muted">veja antes de publicar</small></div></div>
           <div class="adm-step"><b class="n">3</b><div><b>Publique</b><br><small class="muted">um clique e o site atualiza</small></div></div></div>
@@ -199,7 +199,7 @@
       const list = D.site.blocks.custom.map((b, i) => ({ b, i })).filter((x) => f === "*" || (x.b.page || "dashboard") === f).map(({ b, i }) => {
         const p = `blocks.custom.${i}`, k = b.kind || "chart", T = BLOCK_TYPES[k] || ["📦", k];
         let f2 = "";
-        const body = area("Texto (PT): **negrito**, _itálico_, [link](https://…), linhas «- » para listas", "site", p + ".body.pt", b.body && b.body.pt, 5) + area("Texto (EN)", "site", p + ".body.en", b.body && b.body.en, 5);
+        const body = area("Texto (PT) — **negrito**, _itálico_, [link](https://…), linhas «- » para listas", "site", p + ".body.pt", b.body && b.body.pt, 5) + area("Texto (EN)", "site", p + ".body.en", b.body && b.body.en, 5);
         const itemsF = (hint) => `<p class="muted small">${hint}</p><div class="adm-cols">${area("Itens (PT)", "site", p + ".items.pt", b.items && b.items.pt, 6)}${area("Itens (EN)", "site", p + ".items.en", b.items && b.items.en, 6)}</div>`;
         const imgUp = (field, label) => `<div class="adm-pic"><div class="im" style="background-image:url('${esc(urlCache[b[field]] || b[field] || "")}')"></div><div><b>${label}</b><br><small class="muted">${esc(b[field] || "sem imagem")}</small><br><label class="adm-btn sec" style="display:inline-block;margin:8px 0 0;cursor:pointer">Escolher imagem<input type="file" accept="image/*" hidden data-blkimg="${i}:${field}"></label>${b[field] ? ` <button class="adm-btn sec" data-act="clearimg" data-i="${i}" data-f="${field}">Tirar</button>` : ""}</div></div>`;
         if (k === "chart" || k === "table") {
@@ -208,12 +208,12 @@
           <label>De onde vêm os dados<select ${bind("site", p + ".source")}${rr}>${opt("manual", "Escrevo os dados aqui", b.source || "manual")}${opt("data", "Dados da plataforma (registos validados)", b.source)}</select></label>
           ${b.source === "data" ? `<div class="adm-cols"><label>Agrupar por<select ${bind("site", p + ".group")}>${[["district", "Distrito"], ["institution", "Instituição"], ["year", "Ano"], ["province", "Província"], ["indicatorRaw", "Indicador"]].map(([v, l]) => opt(v, l, b.group || "district")).join("")}</select></label>
             <label>Medida<select ${bind("site", p + ".measure")}>${opt("count", "Número de registos", b.measure || "count")}${opt("mean", "Valor médio", b.measure)}</select></label></div>`
-          : area("Dados: uma linha por item, «Nome;Valor». Nas tabelas, a 1.ª linha pode ser o cabeçalho e pode ter mais colunas.", "site", p + ".data", b.data, 6)}`;
+          : area("Dados — uma linha por item, «Nome;Valor». Nas tabelas, a 1.ª linha pode ser o cabeçalho e pode ter mais colunas.", "site", p + ".data", b.data, 6)}`;
         } else if (k === "text") f2 = body + `<div class="adm-cols"><label>Alinhamento<select ${bind("site", p + ".align")}>${opt("left", "Esquerda", b.align || "left")}${opt("center", "Centrado", b.align)}</select></label><label>Imagem ao lado<select ${bind("site", p + ".imgSide")}>${opt("right", "À direita", b.imgSide || "right")}${opt("left", "À esquerda", b.imgSide)}</select></label></div>` + imgUp("image", "Imagem (opcional)");
         else if (k === "cards") f2 = body + itemsF("Um cartão por linha: <code>ícone | título | texto | ligação</code> (ex.: <code>🌱 | Terra | Solos e biodiversidade | https://…</code>). A ligação é opcional.");
         else if (k === "kpis") f2 = itemsF("Um número por linha: <code>valor | rótulo</code> (ex.: <code>1 200 | agricultores</code>).");
         else if (k === "image") f2 = imgUp("src", "Fotografia") + `<div class="adm-cols">${inp("Legenda (PT)", "site", p + ".caption.pt", b.caption && b.caption.pt)}${inp("Legenda (EN)", "site", p + ".caption.en", b.caption && b.caption.en)}</div>`;
-        else if (k === "embed") f2 = body + inp("Endereço (https://…): YouTube, Vimeo, mapas ArcGIS, Power BI…", "site", p + ".url", b.url) + inp("Altura (px)", "site", p + ".height", b.height || 480, "number");
+        else if (k === "embed") f2 = body + inp("Endereço (https://…) — YouTube, Vimeo, mapas ArcGIS, Power BI…", "site", p + ".url", b.url) + inp("Altura (px)", "site", p + ".height", b.height || 480, "number");
         else if (k === "button") f2 = body + `<div class="adm-cols">${inp("Texto do botão (PT)", "site", p + ".label.pt", b.label && b.label.pt)}${inp("Texto do botão (EN)", "site", p + ".label.en", b.label && b.label.en)}</div>` + inp("Endereço (https://… ou #documentos)", "site", p + ".url", b.url);
         else if (k === "accordion") f2 = itemsF("Uma pergunta por linha: <code>pergunta | resposta</code>.");
         return `<details class="adm-doc" ${b._new ? "open" : ""}><summary>${T[0]} ${esc((b.title && b.title.pt) || T[1])} <small class="muted">· ${T[1]} · ${esc(pageName(b.page || "dashboard"))}${b.visible === false ? " · oculto" : ""}</small></summary>
@@ -267,7 +267,7 @@
       return `<h1 class="plain">Documentos</h1><p class="sub">Adicione, edite ou remova documentos da aba «Documentos». Os PDF são gravados em <code>docs/</code> ao publicar.</p>
         <label class="adm-card drop" id="dz"><span class="big">⬆️</span>Arraste PDF para aqui ou clique para escolher<small class="muted">Cada PDF vira um documento novo; depois preencha o título e a descrição.</small><input type="file" accept="application/pdf" multiple data-newdocs></label>
         <div class="adm-card">${rows || "<p class='muted'>Sem documentos.</p>"}<p class="adm-row"><button class="adm-btn sec" data-act="adddoc">+ Documento sem ficheiro</button><button class="adm-btn sec" data-act="syncdocs">↻ Atualizar com os documentos do site</button></p></div>
-        <div class="adm-card"><h3>Categorias</h3>${Object.keys(D.docs.categories).filter((k) => k[0] !== "_").map((k) => `<div class="adm-cols" style="align-items:end">${inp("Categoria (PT): " + esc(k), "docs", `categories.${k}.pt`, D.docs.categories[k].pt)}${inp("(EN)", "docs", `categories.${k}.en`, D.docs.categories[k].en)}</div><p style="margin:-4px 0 10px"><button class="adm-btn sec" data-act="delcat" data-k="${esc(k)}">Remover categoria</button></p>`).join("")}<button class="adm-btn sec" data-act="addcat">+ Nova categoria</button></div>`;
+        <div class="adm-card"><h3>Categorias</h3>${Object.keys(D.docs.categories).filter((k) => k[0] !== "_").map((k) => `<div class="adm-cols" style="align-items:end">${inp("Categoria (PT) — " + esc(k), "docs", `categories.${k}.pt`, D.docs.categories[k].pt)}${inp("(EN)", "docs", `categories.${k}.en`, D.docs.categories[k].en)}</div><p style="margin:-4px 0 10px"><button class="adm-btn sec" data-act="delcat" data-k="${esc(k)}">Remover categoria</button></p>`).join("")}<button class="adm-btn sec" data-act="addcat">+ Nova categoria</button></div>`;
     },
     aparencia() {
       const T = D.site.theme, B = D.site.banner, SE = D.site.seo, def = { brand: "#1f4d3a", brand2: "#2f6f55", accent: "#9bd3a8", bg: "#f4f2ec" };
@@ -276,6 +276,8 @@
       return `<h1 class="plain">Aparência e aviso</h1><p class="sub">Cores, cantos, animações, aviso no topo e título do site.</p>
         <div class="adm-card"><h3>Cores e estilo</h3><div class="adm-grid">${col("brand", "Cor principal")}${col("brand2", "Cor secundária")}${col("accent", "Cor de destaque")}${col("bg", "Fundo da página")}</div>
         <div class="adm-cols">${inp("Arredondamento dos cantos (px, 6 a 30)", "site", "theme.radius", T.radius || 18, "number")}<div class="adm-switch" style="border:0;margin-top:22px"><input type="checkbox" id="mo" ${bind("site", "theme.motion")} ${T.motion !== false ? "checked" : ""}><label for="mo">Animações ligadas</label></div></div>
+        <h3 style="margin-top:18px">Cores dos gráficos próprios</h3><p class="muted small">Cores usadas, por ordem, nas barras e fatias dos gráficos criados em «Blocos e conteúdo».</p>
+        <div class="adm-grid">${(window.LRI_PALETTE || []).slice(0, 8).map((c, i) => `<label>Cor ${i + 1}<input type="color" ${bind("site", "theme.pal." + i)} value="${esc((T.pal && T.pal[i]) || c)}" style="height:44px;padding:3px"></label>`).join("")}</div>
         <button class="adm-btn sec" data-act="resettheme">Repor cores originais</button></div>
         <div class="adm-card"><h3>Aviso no topo do site</h3><div class="adm-switch"><input type="checkbox" id="bn" ${bind("site", "banner.on")} ${B.on ? "checked" : ""}><label for="bn">Mostrar aviso</label></div>
         <div class="adm-cols">${inp("Texto (PT)", "site", "banner.text.pt", B.text && B.text.pt)}${inp("Texto (EN)", "site", "banner.text.en", B.text && B.text.en)}</div>
@@ -300,7 +302,7 @@
       const f = (k, l, ph) => `<label>${l}<input type="text" ${bind("site", "config." + k)} value="${esc(C[k] || "")}" placeholder="${esc(String(O[k] || ph || "")).slice(0, 110)}"></label>`;
       return `<h1 class="plain">Ligações de dados</h1><p class="sub">Endereços do Feature Service e do Survey123. O que deixar vazio usa o valor original do ficheiro <code>js/config.js</code>.</p>
         <div class="adm-card">${f("featureService", "Feature Service (URL da camada)")}<div class="adm-cols">${f("layerId", "Número da camada (layerId)", "0")}${f("pageSize", "Registos por página", "1000")}</div>
-        ${f("surveyUrl", "Survey123: formulário (aba Técnica)")}${f("fieldAppUrl", "Survey123: aplicação de campo")}${f("experienceUrl", "Experience Builder: validação (aba Técnica)")}${f("tableUrl", "Tabela de dados (ArcGIS Online)")}
+        ${f("surveyUrl", "Survey123 — formulário (aba Técnica)")}${f("fieldAppUrl", "Survey123 — aplicação de campo")}${f("experienceUrl", "Experience Builder — validação (aba Técnica)")}${f("tableUrl", "Tabela de dados (ArcGIS Online)")}
         <p class="adm-msg info">Um endereço errado deixa o Dashboard sem dados. Para voltar ao original, apague o campo. O Dashboard precisa de dados públicos.</p></div>`;
     },
     contacto() {
@@ -310,6 +312,23 @@
         <div class="adm-cols">${inp("Localização (PT)", "site", "contact.location.pt", C.location && C.location.pt)}${inp("Localização (EN)", "site", "contact.location.en", C.location && C.location.en)}</div>
         <div class="adm-cols">${area("Apresentação (PT)", "site", "contact.tagline.pt", C.tagline && C.tagline.pt, 3)}${area("Apresentação (EN)", "site", "contact.tagline.en", C.tagline && C.tagline.en, 3)}</div></div>
         <div class="adm-card"><h3>Outros contactos (opcional)</h3><div class="adm-cols">${fl("phone", "Telefone", "+258 84 000 0000")}${fl("website", "Website", "www.exemplo.org")}${fl("whatsapp", "WhatsApp (número)", "258840000000")}${fl("linkedin", "LinkedIn (endereço)", "https://linkedin.com/…")}</div>${fl("facebook", "Facebook (endereço)", "https://facebook.com/…")}</div>`;
+    },
+    copias() {
+      const g = GH(), last = ls.get("lri_admin_lastbackup"), days = last ? Math.floor((Date.now() - last.t) / 864e5) : null;
+      return `<h1 class="plain">Cópia de segurança</h1><p class="sub">Guarde e reponha o site completo: textos, páginas, blocos, imagens e documentos PDF.</p>
+        <div class="adm-card"><h3>Estado</h3><p>${last ? `Última cópia descarregada: <b>${esc(new Date(last.t).toLocaleString("pt-PT"))}</b> (${days === 0 ? "hoje" : "há " + days + " dia(s)"}; ${esc(last.n)} ficheiros).` : "Ainda não foi feita nenhuma cópia neste navegador."}</p>
+          ${days === null || days > 30 ? '<p class="adm-msg info">Recomenda-se uma cópia pelo menos uma vez por mês e antes de qualquer alteração grande.</p>' : ""}</div>
+        <div class="adm-card"><h3>1. Cópia completa para o computador (.zip)</h3>
+          <p class="muted small">Inclui as definições, a lista de documentos, todas as fotografias, miniaturas e PDF usados no site, e um ficheiro de informação. Guarde-a fora do computador de trabalho (por exemplo, numa pen ou na nuvem da instituição).</p>
+          <div class="adm-switch"><input type="checkbox" id="bk-draft" checked><label for="bk-draft">Incluir alterações ainda por publicar</label></div>
+          <div class="adm-row"><button class="adm-btn" data-act="bkzip">Descarregar cópia completa</button></div><div id="bk-prog" class="muted small" style="margin-top:8px"></div></div>
+        <div class="adm-card"><h3>2. Repor de uma cópia (.zip)</h3>
+          <p class="muted small">Carrega a cópia para o rascunho (nada muda no site público até carregar em «Publicar»). Aceita as cópias feitas aqui.</p>
+          <div class="adm-row"><label class="adm-btn sec" style="margin:0;cursor:pointer">Escolher ficheiro .zip<input type="file" accept=".zip,application/zip" hidden data-bkzip></label></div></div>
+        <div class="adm-card"><h3>3. Ponto de restauro no GitHub</h3>
+          <p class="muted small">Cria no repositório uma fotografia de <b>todo</b> o site (código, dados, fotografias e PDF) num ramo chamado «backup-data-hora». Não altera o site público.</p>
+          <div class="adm-row"><button class="adm-btn" data-act="bkgh" ${g.token ? "" : "disabled"}>Criar ponto de restauro</button><button class="adm-btn sec" data-act="bklist" ${g.token ? "" : "disabled"}>Ver pontos existentes</button></div>
+          ${g.token ? "" : '<p class="adm-msg info">Falta ligar o GitHub (menu «Ligação GitHub»).</p>'}<div id="bk-list"></div></div>`;
     },
     publicar() {
       const items = [];
@@ -325,8 +344,7 @@
           <button class="adm-btn sec" data-act="preview">Pré-visualizar</button>
           <button class="adm-btn sec" data-act="discard" ${dirty() ? "" : "disabled"}>Descartar rascunho</button></div>
         ${g.token ? "" : `<p class="adm-msg info">Falta ligar o GitHub (menu «Ligação GitHub»).</p>`}</div>
-        <div class="adm-card"><h3>Cópia de segurança</h3><p class="muted small">Guarde as definições do site num ficheiro, ou reponha uma cópia anterior (não inclui PDF nem fotografias).</p>
-        <div class="adm-row"><button class="adm-btn sec" data-act="export">Descarregar cópia (.json)</button><label class="adm-btn sec" style="margin:0;cursor:pointer">Repor de uma cópia<input type="file" accept="application/json,.json" hidden data-import></label></div></div>`;
+        <div class="adm-card"><h3>Cópia de segurança</h3><p class="muted small">Antes de publicar alterações grandes, faça uma cópia completa do site (inclui fotografias e PDF).</p><div class="adm-row"><a class="adm-btn sec" href="#gestao/copias" style="text-decoration:none">Abrir «Cópia de segurança»</a></div></div>`;
     },
     github() {
       const g = GH();
@@ -432,6 +450,103 @@
   });
   const val = (id) => (document.getElementById(id).value || "").trim();
 
+
+  // ---- cópia de segurança (ZIP simples, sem compressão, feito no navegador)
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return (u) => { let c = ~0; for (let i = 0; i < u.length; i++) c = t[(c ^ u[i]) & 255] ^ (c >>> 8); return ~c >>> 0; }; })();
+  function zipMake(entries) { // entries: [{name, data:Uint8Array}]
+    const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+    const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+    entries.forEach((e) => {
+      const nm = enc.encode(e.name), crc = CRC(e.data), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
+      h.setUint32(14, crc, true); h.setUint32(18, e.data.length, true); h.setUint32(22, e.data.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), nm, e.data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true);
+      c.setUint32(16, crc, true); c.setUint32(20, e.data.length, true); c.setUint32(24, e.data.length, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+      cen.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + e.data.length;
+    });
+    const csize = cen.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, entries.length, true); e.setUint16(10, entries.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]), { type: "application/zip" });
+  }
+  async function zipRead(buf) {
+    const v = new DataView(buf), u = new Uint8Array(buf), dec = new TextDecoder(), out = {};
+    let e = u.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error("Não é um ficheiro .zip válido.");
+    const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true);
+    for (let i = 0; i < n; i++) {
+      if (v.getUint32(p, true) !== 0x02014b50) throw new Error("Ficheiro .zip danificado.");
+      const method = v.getUint16(p + 10, true), csz = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+      const name = dec.decode(u.subarray(p + 46, p + 46 + nl)), ds = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true);
+      let data = u.subarray(ds, ds + csz);
+      if (method === 8) { if (!window.DecompressionStream) throw new Error("Este navegador não abre .zip comprimidos; use a cópia feita pelo portal."); data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()); }
+      else if (method !== 0) throw new Error("Método de compressão não suportado.");
+      if (!name.endsWith("/")) out[name] = data; p += 46 + nl + xl + cl;
+    }
+    return out;
+  }
+  const FILE_RE = /^(assets|docs)\/[^"\\]+\.(jpe?g|png|svg|webp|gif|pdf)$/i;
+  function collectPaths(o, set) { if (typeof o === "string") { if (FILE_RE.test(o)) set.add(o); } else if (o && typeof o === "object") Object.keys(o).forEach((k) => collectPaths(o[k], set)); return set; }
+  const siteJs = (site) => "/* Definições do site editáveis em «Gestão do site» (#gestao). Este ficheiro é reescrito ao publicar. */\nwindow.LRI_SITE = " + JSON.stringify(site, null, 2) + ";\n";
+  const docsJs = (docs) => "/* Lista de documentos da aba \"Documentos\" — editável em «Gestão do site» ou à mão. */\nwindow.LRI_DOCUMENTS = " + JSON.stringify(docs, null, 2) + ";\n";
+  async function backupZip(useDraft) {
+    const prog = (t) => { const el = document.getElementById("bk-prog"); if (el) el.textContent = t; };
+    const site = clone(useDraft ? D.site : PUB.site), docs = clone(useDraft ? D.docs : PUB.docs);
+    [site.blocks.custom, site.pages, docs.documents].forEach((l) => (l || []).forEach((x) => delete x._new));
+    const paths = [...collectPaths([site, docs], new Set())], enc = new TextEncoder(), entries = [], missing = [];
+    entries.push({ name: "site.json", data: enc.encode(JSON.stringify(site, null, 2)) }, { name: "documents.json", data: enc.encode(JSON.stringify(docs, null, 2)) },
+      { name: "data/site.js", data: enc.encode(siteJs(site)) }, { name: "data/documents.js", data: enc.encode(docsJs(docs)) });
+    let i = 0;
+    for (const f of paths) {
+      prog("A reunir ficheiros… " + (++i) + " de " + paths.length);
+      try {
+        let data = null; const pend = useDraft && D.files[f] ? await fGet(f) : null;
+        if (pend) data = new Uint8Array(await pend.arrayBuffer());
+        else { const r = await fetch(f, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); data = new Uint8Array(await r.arrayBuffer()); }
+        entries.push({ name: f, data });
+      } catch (er) { missing.push(f); }
+    }
+    entries.unshift({ name: "LEIAME.txt", data: enc.encode("Cópia de segurança do portal LRI MRV\nCriada em: " + new Date().toISOString() + "\nConteúdo: " + (useDraft ? "rascunho (inclui alterações por publicar)" : "versão publicada") + "\nFicheiros: " + paths.length + " (em falta: " + missing.length + ")\n" + (missing.length ? "Em falta:\n" + missing.join("\n") + "\n" : "") + "\nPara repor: Gestão do site > Cópia de segurança > Repor de uma cópia, e depois Publicar.\n") });
+    const blob = zipMake(entries), u = document.createElement("a"), st = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
+    u.href = URL.createObjectURL(blob); u.download = "LRI_portal_copia_" + st + ".zip"; document.body.appendChild(u); u.click(); u.remove();
+    ls.set("lri_admin_lastbackup", { t: Date.now(), n: entries.length });
+    return { n: entries.length, missing };
+  }
+  async function restoreZip(file) {
+    const z = await zipRead(await file.arrayBuffer());
+    if (!z["site.json"] || !z["documents.json"]) throw new Error("Este ficheiro não é uma cópia do portal (falta site.json).");
+    const site = JSON.parse(new TextDecoder().decode(z["site.json"])), docs = JSON.parse(new TextDecoder().decode(z["documents.json"]));
+    const files = Object.keys(z).filter((k) => FILE_RE.test(k));
+    if (!confirm("Repor esta cópia no rascunho?\n\n" + files.length + " ficheiros (fotografias/PDF). O site público só muda ao publicar.")) return null;
+    D.site = site; D.docs = docs; normalize(D.site, D.docs); let sent = 0;
+    for (const f of files) {
+      let same = false;
+      try { const r = await fetch(f, { method: "HEAD", cache: "no-store" }); same = r.ok && +r.headers.get("content-length") === z[f].length; } catch (e) {}
+      if (!same) { await fPut(f, new Blob([z[f]])); D.files[f] = { size: z[f].length }; sent++; }
+    }
+    save(); return { files: files.length, sent };
+  }
+  async function bkGithub(list) {
+    const g = GH(), box = document.getElementById("bk-list");
+    if (list) {
+      const r = await api(g, "GET", "/git/matching-refs/heads/backup-");
+      box.innerHTML = r.length ? `<ul class="adm-list">${r.slice().reverse().map((x) => { const n = x.ref.replace("refs/heads/", ""); return `<li><b>${esc(n)}</b> · <a href="https://github.com/${esc(g.owner)}/${esc(g.repo)}/tree/${esc(n)}" target="_blank" rel="noopener">ver</a> · <a href="#" data-act="bkrest" data-n="${esc(n)}">repor definições desta cópia no rascunho</a></li>`; }).join("")}</ul>` : '<p class="muted">Ainda não há pontos de restauro.</p>';
+      return;
+    }
+    const br = encodeURIComponent(g.branch || "main"), ref = await api(g, "GET", `/git/ref/heads/${br}`), d = new Date(), pad = (x) => String(x).padStart(2, "0");
+    const name = `backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+    await api(g, "POST", "/git/refs", { ref: "refs/heads/" + name, sha: ref.object.sha });
+    return name;
+  }
+  async function bkRestoreRef(n) {
+    const g = GH(), get = async (p) => { const j = await api(g, "GET", `/contents/${p}?ref=${encodeURIComponent(n)}`); return decodeURIComponent(escape(atob(j.content.replace(/\s/g, "")))); };
+    const parse = (t, v) => JSON.parse(t.slice(t.indexOf(v) + v.length).replace(/;\s*$/, ""));
+    const site = parse(await get("data/site.js"), "window.LRI_SITE ="), docs = parse(await get("data/documents.js"), "window.LRI_DOCUMENTS =");
+    if (!confirm("Repor no rascunho as definições de «" + n + "»?")) return false;
+    D.site = site; D.docs = docs; normalize(D.site, D.docs); save(); return true;
+  }
+
   // ---- GitHub (Git Data API)
   async function api(g, method, path, body) {
     if (!g.owner || !g.repo || !g.token) throw new Error("Preencha utilizador, repositório e token.");
@@ -449,7 +564,7 @@
     const site = clone(D.site); site.blocks.custom.forEach((x) => delete x._new); site.pages.forEach((x) => delete x._new);
     files.push({ path: "data/site.js", content: "/* Definições do site editáveis em «Gestão do site» (#gestao). Este ficheiro é reescrito ao publicar. */\nwindow.LRI_SITE = " + JSON.stringify(site, null, 2) + ";\n", enc: "utf-8" });
     const docs = clone(D.docs); docs.documents.forEach((d) => delete d._new);
-    files.push({ path: "data/documents.js", content: "/* Lista de documentos da aba \"Documentos\": editável em «Gestão do site» ou à mão. */\nwindow.LRI_DOCUMENTS = " + JSON.stringify(docs, null, 2) + ";\n", enc: "utf-8" });
+    files.push({ path: "data/documents.js", content: "/* Lista de documentos da aba \"Documentos\" — editável em «Gestão do site» ou à mão. */\nwindow.LRI_DOCUMENTS = " + JSON.stringify(docs, null, 2) + ";\n", enc: "utf-8" });
     for (const p of pendingFiles()) { const bl = await fGet(p); if (bl) files.push({ path: p, content: await b64(bl), enc: "base64" }); }
     const ref = await api(g, "GET", `/git/ref/heads/${br}`);
     const head = await api(g, "GET", `/git/commits/${ref.object.sha}`);
@@ -463,6 +578,26 @@
     msg = { k: "ok", t: `Publicado (commit ${c.sha.slice(0, 7)}). O site atualiza em cerca de 1 minuto.` };
     render("publicar");
   }
+
+
+  root.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-act]"); if (!b) return; const a = b.getAttribute("data-act");
+    if (!/^(bkzip|bkgh|bklist|bkrest)$/.test(a)) return; e.preventDefault();
+    b.disabled = true;
+    try {
+      if (a === "bkzip") { const r = await backupZip(document.getElementById("bk-draft").checked); render("copias"); say(r.missing.length ? "info" : "ok", "Cópia descarregada (" + r.n + " ficheiros)." + (r.missing.length ? " Atenção: " + r.missing.length + " ficheiro(s) não foram encontrados e ficaram de fora (ver LEIAME.txt dentro do .zip)." : "")); }
+      else if (a === "bkgh") { const n = await bkGithub(false); say("ok", "Ponto de restauro criado: " + n + "."); await bkGithub(true); }
+      else if (a === "bklist") await bkGithub(true);
+      else if (a === "bkrest") { if (await bkRestoreRef(b.getAttribute("data-n"))) { render("publicar"); say("ok", "Definições repostas no rascunho. Reveja e publique."); } }
+    } catch (er) { say("err", "Falhou: " + er.message); }
+    b.disabled = false;
+  });
+  root.addEventListener("change", async (e) => {
+    const el = e.target; if (!el.hasAttribute || !el.hasAttribute("data-bkzip") || !el.files[0]) return;
+    try { const r = await restoreZip(el.files[0]); if (r) { render("publicar"); say("ok", "Cópia reposta no rascunho (" + r.files + " ficheiros, " + r.sent + " por enviar). Reveja e carregue em «Publicar»."); } }
+    catch (er) { say("err", "Não foi possível repor: " + er.message); }
+    el.value = "";
+  });
 
   window.LRI_ADMIN = { render };
 })();

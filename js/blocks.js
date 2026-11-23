@@ -4,6 +4,8 @@
   const I = window.I18N, S = () => window.LRI_SITE || {}, $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const PAL = ["#1f4d3a", "#2b7fb5", "#e8a317", "#8a6a3b", "#7a5aa6", "#c23b2e", "#7cc48a", "#4d5b54", "#2f6f55", "#d97706"];
+  window.LRI_PALETTE = PAL;
+  const colorAt = (i) => { const t = (S().theme || {}).pal; return (t && t[i % PAL.length]) || PAL[i % PAL.length]; };
   const charts = {};
   const L = (o) => (o ? (I.lang === "en" ? o.en || o.pt : o.pt || o.en) : "") || "";
 
@@ -128,7 +130,7 @@
     charts[b.id] && charts[b.id].destroy();
     charts[b.id] = new Chart(cv, {
       type: type === "hbar" ? "bar" : type,
-      data: { labels, datasets: [{ label: (d.head[1] || L(b.title)), data: vals, backgroundColor: round || type === "bar" || type === "hbar" ? labels.map((_, i) => PAL[i % PAL.length]) : "rgba(31,77,58,.15)", borderColor: round ? "#fff" : PAL[0], borderWidth: round ? 2 : 2, fill: type === "line", tension: .3 }] },
+      data: { labels, datasets: [{ label: (d.head[1] || L(b.title)), data: vals, backgroundColor: round || type === "bar" || type === "hbar" ? labels.map((_, i) => colorAt(i)) : "rgba(31,77,58,.15)", borderColor: round ? "#fff" : PAL[0], borderWidth: round ? 2 : 2, fill: type === "line", tension: .3 }] },
       options: { responsive: true, maintainAspectRatio: false, indexAxis: type === "hbar" ? "y" : "x", plugins: { legend: { display: round } } },
     });
   }
