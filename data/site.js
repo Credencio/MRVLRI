@@ -78,8 +78,8 @@ window.LRI_SITE = {
   "menu": {
     "order": [
       "about",
-      "docs",
       "dashboard",
+      "docs",
       "tecnica",
       "contact"
     ]
