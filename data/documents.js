@@ -176,6 +176,27 @@ window.LRI_DOCUMENTS = {
 	  "license": ""
 	},
 	{
+	  "id": "ende-2025-2044",
+	  "file": "docs/ENDE_2025-2044.pdf",
+	  "thumb": "docs/thumbs/ENDE_2025-2044.jpg",
+	  "category": "estrategia",
+	  "title": {
+		"pt": "Estratégia Nacional de Desenvolvimento (ENDE) 2025-2044",
+		"en": "National Development Strategy (ENDE) 2025-2044"
+	  },
+	  "description": {
+		"pt": "Estratégia nacional de desenvolvimento de Moçambique para 2025-2044, com cinco pilares, metas e matriz de indicadores. O Pilar V (ambiente, clima e economia circular) liga-se aos indicadores do LRI (ver «Alinhamento com políticas nacionais» na página Sobre).",
+		"en": "Mozambique's national development strategy for 2025-2044, with five pillars, targets and an indicator matrix. Pillar V (environment, climate and circular economy) is linked to the LRI indicators (see 'Alignment with national policies' on the About page)."
+	  },
+	  "authors": "Ministério da Economia e Finanças",
+	  "publisher": "Governo de Moçambique",
+	  "year": 2025,
+	  "language": "PT",
+	  "pages": 126,
+	  "size": "1,9 MB",
+	  "license": ""
+	},
+	{
 	  "id": "pedsa-2030",
 	  "file": "docs/PEDSA_II.pdf",
 	  "thumb": "docs/thumbs/PEDSA_II.jpg",
