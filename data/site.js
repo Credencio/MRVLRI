@@ -70,9 +70,7 @@ window.LRI_SITE = {
     "custom": []
   },
   "texts": {
-    "pt": {
-      "appSub": "Plataforma de MRV IUCN"
-    },
+    "pt": {},
     "en": {}
   },
   "pages": [],
