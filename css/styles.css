@@ -434,3 +434,9 @@ a.mini:hover{transform:translateY(-4px);box-shadow:var(--shadow)}.mini .mi{font-
 .topbar{background:color-mix(in srgb,var(--brand) 93%,transparent)!important}
 .hero{background:linear-gradient(100deg,color-mix(in srgb,var(--brand) 88%,#000) 0%,color-mix(in srgb,var(--brand) 62%,transparent) 45%,rgba(14,38,28,.12) 100%),var(--hero-img,none) center/cover,linear-gradient(135deg,var(--brand),var(--brand2))!important}
 body.no-motion *{animation:none!important;transition:none!important}
+
+/* zoom manual do mapa */
+.map-zoom{position:absolute;top:12px;right:12px;z-index:4;display:flex;flex-direction:column;gap:4px}
+.map-zoom button{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:19px;line-height:1;cursor:pointer;color:#1d2a24;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.map-zoom button:hover:not(:disabled){background:#eef3ef}.map-zoom button:disabled{opacity:.4;cursor:default}
+.map-zoom button[hidden]{display:none}

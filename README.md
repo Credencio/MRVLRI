@@ -127,7 +127,7 @@ Bibliotecas (via CDN cdnjs, versões fixas): Chart.js 4.4.1 · jsPDF 2.5.1 · js
 
 ## Mapa de distritos
 
-O Dashboard inclui um mapa que pinta cada distrito com a classe do LRI geral (só dados validados), com painel lateral (legenda, cartão do distrito clicado e lista ordenada). Respeita os filtros Ano e Província (com província escolhida, o mapa faz zoom). Está incluído no relatório PDF.
+O Dashboard inclui um mapa que pinta cada distrito com a classe do LRI geral (só dados validados), com painel lateral (legenda, cartão do distrito clicado e lista ordenada). Respeita os filtros Ano e Província (com província ou distrito escolhido, o mapa faz zoom). Há também zoom manual: botões **+ / − / ⟲** no canto do mapa, **Ctrl + roda do rato** e arrastar para deslocar (com zoom aplicado), útil para ver melhor a distribuição dos pontos de recolha. Está incluído no relatório PDF.
 
 - Geometria: `data/districts.js` (gerado do shapefile `Admin_Level_2_2017`, simplificado, ~300 KB).
 - Os distritos dos dados ligam-se ao mapa pelo nome (sem acentos/maiúsculas; «Cidade de X» = «X»). Distritos que não encontrarem correspondência aparecem numa nota por baixo da lista.

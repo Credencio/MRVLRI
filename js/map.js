@@ -23,7 +23,7 @@
     f.bb = [x0, y0, x1, y1];
   });
 
-  const M = { sel: null, items: [], fmap: new Map(), vb: null, pts: true, pr: [], noGps: 0 };
+  const M = { sel: null, items: [], fmap: new Map(), vb: null, pts: true, pr: [], noGps: 0, base: null, view: null, baseKey: "", full: null };
   const dName = (f) => f.d.replace(/_/g, " ").toLowerCase().replace(/(^|\s|-)\S/g, (c) => c.toUpperCase()).replace(/\b(De|Da|Do)\b/g, (c) => c.toLowerCase());
 
   // liga cada distrito dos dados (nome da camada) a uma feição do shapefile
@@ -61,13 +61,19 @@
     const pk = prov ? stripCity(prov) : "";
     // com província seleccionada: faz zoom aos distritos dessa província (por dados ou por shapefile)
     let focus = FEATS.filter((f) => !f.skip);
+    M.full = bounds(focus);
     if (pk) {
       const f2 = focus.filter((f) => f.pkey === pk);
       if (f2.length) focus = f2;
     }
-    const b = bounds(focus), pad = 0.15;
+    // com distrito seleccionado (filtro): faz zoom a esse distrito
+    if (D.S.filters.district && sel && M.byFeat.get(sel)) focus = [sel];
+    const b = bounds(focus), pad = focus.length === 1 ? Math.max(0.08, 0.08 * Math.max(b[2] - b[0], b[3] - b[1])) : 0.15;
     const vb = [b[0] - pad, b[1] - pad, b[2] - b[0] + 2 * pad, b[3] - b[1] + 2 * pad];
-    M.vb = vb;
+    M.vb = vb; M.base = vb.slice();
+    // o zoom manual mantém-se enquanto o enquadramento base não muda (ex.: ao ligar/desligar os pontos)
+    const key = vb.map((v) => v.toFixed(3)).join(" ");
+    if (M.baseKey !== key || !M.view) { M.baseKey = key; M.view = vb.slice(); }
     const inFocus = new Set(focus);
     const body = FEATS.filter((f) => !f.skip).map((f) => {
       const d = M.byFeat.get(f), has = d && d.lri != null, fill = has ? L.classColor(d.cls) : GREY;
@@ -75,16 +81,17 @@
       const cls = "md" + (has ? " has" : "") + (sel === f ? " sel" : "") + (dim ? " dim" : "");
       return `<path class="${cls}" data-i="${FEATS.indexOf(f)}" d="${f.path}" fill="${fill}" fill-rule="evenodd"/>`;
     }).join("");
-    return { vb, markup: body + pointsMarkup(vb) };
+    return { vb: M.view, markup: body + pointsMarkup() };
   }
 
   // pontos de recolha (geometria do campo location_gps); seguem os filtros do painel (D.S.tableRecs)
-  function pointsMarkup(vb) {
+  const ptRad = () => { const r = Math.max(M.base[2] * 0.004, 0.012) * Math.sqrt(M.view[2] / M.base[2]); return [r, r * 0.25]; };
+  function pointsMarkup() {
     const recs = (D.S.tableRecs || []);
     M.pr = recs.filter((r) => r.lat != null && r.lon != null);
     M.noGps = recs.length - M.pr.length;
     if (!M.pts || !M.pr.length) return "";
-    const rad = Math.max(vb[2] * 0.004, 0.035), sw = rad * 0.25;
+    const [rad, sw] = ptRad();
     return `<g class="mpts">` + M.pr.map((r, i) => `<circle class="mp" data-p="${i}" cx="${px(r.lon).toFixed(4)}" cy="${py(r.lat).toFixed(4)}" r="${rad.toFixed(4)}" fill="${r.cls ? L.classColor(r.cls) : "#555"}" stroke="#fff" stroke-width="${sw.toFixed(4)}"/>`).join("") + `</g>`;
   }
   const bringFront = (p) => { if (!p || !p.parentNode) return; const g = p.parentNode.querySelector(".mpts"); if (g) p.parentNode.insertBefore(p, g); else p.parentNode.appendChild(p); };
@@ -156,12 +163,72 @@
     else if (M.sel && M.byFeat.get(M.sel)) M.sel = null;
     const s = svgMarkup(M.sel);
     host.innerHTML = `<svg viewBox="${s.vb.map((v) => v.toFixed(3)).join(" ")}" xmlns="${NS}" role="img" aria-label="${esc(t("mapTitle"))}" preserveAspectRatio="xMidYMid meet">${s.markup}</svg>`;
-    fit();
+    fit(); applyView(M.view.slice());
     $("map-legend").innerHTML = legendHtml();
     $("map-list").innerHTML = listHtml();
     $("map-card").innerHTML = cardHtml(M.sel);
     const un = $("map-note"); un.textContent = (M.unmatched.length ? t("mapUnmatched") + " " + [...new Set(M.unmatched)].join(", ") + ". " : "") + (M.pr.length || M.noGps ? t("mapPointsN") + " " + M.pr.length + (M.noGps ? " (" + M.noGps + " " + t("mapNoGps") + ")" : "") : "");
     bringFront(document.querySelector("#map-svg .md.sel"));
+  }
+
+  // ---- zoom manual (botões, Ctrl + roda do rato, arrastar para deslocar) ----
+  const svgEl = () => document.querySelector("#map-svg svg");
+  const maxW = () => {
+    const b = M.full, pad = 0.15, a = M.base[2] / M.base[3];
+    return Math.max(M.base[2], b[2] - b[0] + 2 * pad, (b[3] - b[1] + 2 * pad) * a);
+  };
+  function applyView(v) {
+    const b = M.full, svg = svgEl(); if (!svg || !b) return;
+    const w = Math.min(Math.max(v[2], M.base[2] / 40), maxW()), h = w * M.base[3] / M.base[2];
+    // mantém o centro dentro da área do mapa
+    const cx = Math.min(Math.max(v[0] + v[2] / 2, b[0]), b[2]), cy = Math.min(Math.max(v[1] + v[3] / 2, b[1]), b[3]);
+    M.view = [cx - w / 2, cy - h / 2, w, h];
+    svg.setAttribute("viewBox", M.view.map((n) => n.toFixed(3)).join(" "));
+    const [rad, sw] = ptRad();
+    svg.querySelectorAll(".mp").forEach((c) => { c.setAttribute("r", rad.toFixed(4)); c.setAttribute("stroke-width", sw.toFixed(4)); });
+    const zoomed = M.view[2] < M.base[2] * 0.999;
+    svg.style.touchAction = zoomed ? "none" : "auto";
+    svg.style.cursor = zoomed ? "grab" : "";
+    const bt = (id) => document.getElementById(id);
+    if (bt("mz-in")) { bt("mz-in").disabled = M.view[2] <= M.base[2] / 40 * 1.001; bt("mz-out").disabled = M.view[2] >= maxW() * 0.999; bt("mz-reset").hidden = !(Math.abs(M.view[0] - M.base[0]) > 1e-3 || Math.abs(M.view[1] - M.base[1]) > 1e-3 || Math.abs(M.view[2] - M.base[2]) > 1e-3); }
+  }
+  function zoomBy(f, cx, cy) {
+    const v = M.view; if (cx == null) { cx = v[0] + v[2] / 2; cy = v[1] + v[3] / 2; }
+    const w = Math.min(Math.max(v[2] * f, M.base[2] / 40), maxW()), k = w / v[2];
+    applyView([cx - (cx - v[0]) * k, cy - (cy - v[1]) * k, w, v[3] * k]);
+  }
+  const toMap = (e) => { const r = svgEl().getBoundingClientRect(); return [M.view[0] + (e.clientX - r.left) / r.width * M.view[2], M.view[1] + (e.clientY - r.top) / r.height * M.view[3]]; };
+  const lbl = (k, d) => { const v = t(k); return v && v !== k ? v : d; };
+  function bindZoom() {
+    const wrap = $("map-svg").parentElement, host = $("map-svg"); if (!wrap || $("map-zoom")) return;
+    const box = document.createElement("div"); box.id = "map-zoom"; box.className = "map-zoom"; box.title = "Ctrl + roda do rato / Ctrl + scroll";
+    const mk = (id, txt, key, def) => `<button type="button" id="${id}" aria-label="${esc(lbl(key, def))}" title="${esc(lbl(key, def))}">${txt}</button>`;
+    box.innerHTML = mk("mz-in", "+", "mapZoomIn", "Aumentar zoom") + mk("mz-out", "−", "mapZoomOut", "Diminuir zoom") + mk("mz-reset", "⟲", "mapZoomReset", "Repor vista");
+    wrap.appendChild(box);
+    $("mz-in").addEventListener("click", () => zoomBy(0.6));
+    $("mz-out").addEventListener("click", () => zoomBy(1 / 0.6));
+    $("mz-reset").addEventListener("click", () => applyView(M.base.slice()));
+    host.addEventListener("wheel", (e) => {
+      if (!(e.ctrlKey || e.metaKey) || !svgEl()) return;
+      e.preventDefault(); const [cx, cy] = toMap(e); zoomBy(e.deltaY < 0 ? 0.8 : 1.25, cx, cy);
+    }, { passive: false });
+    // arrastar para deslocar (só quando há zoom)
+    let drag = null, moved = false;
+    host.addEventListener("pointerdown", (e) => {
+      if (e.button > 0 || !svgEl() || M.view[2] >= M.base[2] * 0.999) return;
+      drag = { x: e.clientX, y: e.clientY, v: M.view.slice(), id: e.pointerId }; moved = false;
+    });
+    host.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!moved && Math.hypot(dx, dy) < 5) return;
+      if (!moved) { moved = true; try { host.setPointerCapture(e.pointerId); } catch (_) {} svgEl().style.cursor = "grabbing"; $("map-tip").hidden = true; }
+      const r = svgEl().getBoundingClientRect();
+      applyView([drag.v[0] - dx / r.width * drag.v[2], drag.v[1] - dy / r.height * drag.v[3], drag.v[2], drag.v[3]]);
+    });
+    const end = () => { if (drag && moved && svgEl()) svgEl().style.cursor = "grab"; drag = null; };
+    host.addEventListener("pointerup", end); host.addEventListener("pointercancel", end);
+    host.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   }
 
   // clique: filtra o resto do painel pelo distrito (se tiver dados) e mostra o cartão
@@ -213,7 +280,7 @@
   }
 
   window.LRI_MAP = { render, image, items: () => M.items };
-  bind();
+  bind(); bindZoom();
   window.addEventListener("lri-render", render);
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(fit, 120); });
   window.addEventListener("orientationchange", () => setTimeout(fit, 200));
