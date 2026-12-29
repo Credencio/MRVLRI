@@ -193,3 +193,5 @@ Fotografias: `assets/photos/` (© Credencio Maunze). Fundos e galeria trocam-se 
 ### Gestão alargada
 Em `#gestao`: páginas novas e ordem do menu (+ ligações externas); blocos (gráfico, tabela, texto, cartões, números, fotografia, vídeo/mapa, botão, perguntas, separador) em qualquer página; todos os textos PT/EN com pesquisa; imagens; documentos e categorias; cores, aviso no topo e título; nomes de pilares/indicadores; ligações de dados (Feature Service, Survey123); contacto; cópia de segurança (.json).
 `js/preview.js` aplica ao portal as ligações e os nomes dos indicadores guardados em `data/site.js` (não altera `config.js` nem `catalog.js`).
+
+- **Pilares ligar/desligar:** por cima do «Radar por indicador» e da «Evolução do LRI» há botões por pilar (e «LRI geral» na evolução). No radar escondem os indicadores desse pilar; na evolução escondem a linha correspondente. Pelo menos um fica sempre visível.

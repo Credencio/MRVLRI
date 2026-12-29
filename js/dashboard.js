@@ -17,7 +17,7 @@
   const blScope = () => (S.model && S.model.baseline ? t("blScope") : "");
   const textOn = (k) => (k === "moderate" || k === "good" ? "#1d2a24" : "#fff");
 
-  const S = { valid: [], filters: { year: "", province: "", district: "", institution: "" }, cross: { pillar: null, cls: null, ind: null }, heat: "district", sub: "", page: 0, q: "", charts: {}, model: null, tableRecs: [] };
+  const S = { valid: [], filters: { year: "", province: "", district: "", institution: "" }, cross: { pillar: null, cls: null, ind: null }, heat: "district", sub: "", page: 0, q: "", charts: {}, model: null, tableRecs: [], hideP: new Set() };
   window.DASH = { S };
 
   Chart.defaults.font.family = 'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
@@ -204,7 +204,25 @@
   // ----------------------------------------------------------------- gráficos
   const scoreScale = (axis) => ({ min: 0, max: 4, ticks: { stepSize: 0.5 }, title: { display: true, text: t("yAxisScore") }, grid: { color: "#eceae0" } });
 
+  // interruptores dos pilares (e do LRI geral) por cima dos gráficos de radar e evolução
+  function pillarChips(canvasId, withLri) {
+    const card = $(canvasId).closest(".card"), box = card.querySelector(".chart");
+    let bar = card.querySelector(".pchips"); if (bar) bar.remove();
+    bar = document.createElement("div"); bar.className = "pchips";
+    const items = (withLri ? [{ id: "lri", color: "#1d2a24", label: t("lriOverall") }] : []).concat(C.PILLARS.map((p) => ({ id: p.id, color: p.color, label: I.pick(p) })));
+    bar.innerHTML = items.map((x) => `<button type="button" class="pchip${S.hideP.has(x.id) ? " off" : ""}" data-p="${esc(x.id)}" aria-pressed="${!S.hideP.has(x.id)}" style="--c:${x.color}"><i></i>${esc(x.label)}</button>`).join("");
+    bar.addEventListener("click", (e) => {
+      const b = e.target.closest(".pchip"); if (!b) return;
+      const id = b.dataset.p; S.hideP.has(id) ? S.hideP.delete(id) : S.hideP.add(id);
+      const vis = C.PILLARS.filter((p) => !S.hideP.has(p.id)).length + (withLri && !S.hideP.has("lri") ? 1 : 0);
+      if (!vis) S.hideP.delete(id); // mantém pelo menos uma série visível
+      later(render);
+    });
+    card.insertBefore(bar, box);
+  }
+
   function renderCharts(m) {
+    pillarChips("c-radar", false); pillarChips("c-evo", true);
     const inds = m.xInds("ind"), has = inds.length > 0, X = S.cross, FD = S.filters;
 
     // 1 · barras horizontais por indicador
@@ -236,16 +254,17 @@
     }, (els) => toggleCross("cls", CFG.classes[els[0].index].key)), t("secClassPie")); empty("c-pie", !pieInds.length);
 
     // 3 · radar por indicador
+    const rinds = inds.filter((i) => !S.hideP.has(i.ind.p));
     mk("c-radar", clickable({
       type: "radar",
-      data: { labels: inds.map((i) => short(`${i.ind.n}. ${iname(i.ind)}`, 26)), datasets: [{ label: t("scoreCol"), data: inds.map((i) => +i.score.toFixed(2)), borderColor: "#1f4d3a", backgroundColor: "rgba(47,111,85,.22)", pointBackgroundColor: inds.map((i) => ccolor(i.cls)), pointBorderColor: "#fff", pointRadius: inds.map((i) => (X.ind === i.ind.n ? 9 : 5)), pointHitRadius: 14, borderWidth: 2 }].concat(BL ? [{ label: "Baseline " + BL.year, data: inds.map((i) => { const b = bInd(i); return b ? +b.score.toFixed(2) : null; }), borderColor: "#9a9484", backgroundColor: "rgba(154,148,132,.12)", borderDash: [5, 4], pointRadius: 3, pointBackgroundColor: "#9a9484", borderWidth: 2 }] : []) },
+      data: { labels: rinds.map((i) => short(`${i.ind.n}. ${iname(i.ind)}`, 26)), datasets: [{ label: t("scoreCol"), data: rinds.map((i) => +i.score.toFixed(2)), borderColor: "#1f4d3a", backgroundColor: "rgba(47,111,85,.22)", pointBackgroundColor: rinds.map((i) => ccolor(i.cls)), pointBorderColor: "#fff", pointRadius: rinds.map((i) => (X.ind === i.ind.n ? 9 : 5)), pointHitRadius: 14, borderWidth: 2 }].concat(BL ? [{ label: "Baseline " + BL.year, data: rinds.map((i) => { const b = bInd(i); return b ? +b.score.toFixed(2) : null; }), borderColor: "#9a9484", backgroundColor: "rgba(154,148,132,.12)", borderDash: [5, 4], pointRadius: 3, pointBackgroundColor: "#9a9484", borderWidth: 2 }] : []) },
       options: {
         interaction: { mode: "nearest", intersect: false },
         responsive: true, maintainAspectRatio: false,
         scales: { r: { min: 0, max: 4, ticks: { stepSize: 1, backdropColor: "transparent" }, pointLabels: { font: { size: 10 } }, angleLines: { color: "#e6e3d8" } } },
-        plugins: { legend: { display: false }, tooltip: { callbacks: { title: (c) => { const i = inds[c[0].dataIndex]; return `${i.ind.n}. ${iname(i.ind)}`; }, label: (c) => c.datasetIndex === 1 ? `Baseline ${BL.year}: ${f2(c.parsed.r)} · ${cname(L.classOf(c.parsed.r))}` : `${f2(c.parsed.r)} · ${cname(inds[c.dataIndex].cls)}` } } }
+        plugins: { legend: { display: false }, tooltip: { callbacks: { title: (c) => { const i = rinds[c[0].dataIndex]; return `${i.ind.n}. ${iname(i.ind)}`; }, label: (c) => c.datasetIndex === 1 ? `Baseline ${BL.year}: ${f2(c.parsed.r)} · ${cname(L.classOf(c.parsed.r))}` : `${f2(c.parsed.r)} · ${cname(rinds[c.dataIndex].cls)}` } } }
       }
-    }, (els) => toggleCross("ind", inds[els[0].index].ind.n)), t("secRadar")); empty("c-radar", !has);
+    }, (els) => toggleCross("ind", rinds[els[0].index].ind.n)), t("secRadar")); empty("c-radar", !rinds.length);
 
     // 4 · distrito × pilar (barras verticais agrupadas)
     const dl = m.byDistrict.map((d) => d.district);
@@ -270,8 +289,8 @@
       type: "line",
       data: {
         labels: ev.map((e) => String(e.year)),
-        datasets: [{ label: t("lriOverall"), data: ev.map((e) => e.lri), borderColor: "#1d2a24", backgroundColor: "#1d2a24", borderWidth: 3.5, pointRadius: ev.map((e) => (String(FD.year) === String(e.year) ? 11 : 6)), tension: 0.2 }]
-          .concat(C.PILLARS.map((p, pi) => ({ label: I.pick(p), data: ev.map((e) => e.pillars[pi]), borderColor: p.color, backgroundColor: p.color, borderWidth: 2, pointRadius: 4, tension: 0.2, spanGaps: true })))
+        datasets: [{ label: t("lriOverall"), data: ev.map((e) => e.lri), borderColor: "#1d2a24", backgroundColor: "#1d2a24", borderWidth: 3.5, pointRadius: ev.map((e) => (String(FD.year) === String(e.year) ? 11 : 6)), tension: 0.2, hidden: S.hideP.has("lri") }]
+          .concat(C.PILLARS.map((p, pi) => ({ label: I.pick(p), data: ev.map((e) => e.pillars[pi]), borderColor: p.color, backgroundColor: p.color, borderWidth: 2, pointRadius: 4, tension: 0.2, spanGaps: true, hidden: S.hideP.has(p.id) })))
           .concat(BL && BL.model.lri != null ? [{ label: `${t("lriOverall")} · Baseline ${BL.year}`, data: ev.map(() => BL.model.lri), borderColor: "#9a9484", backgroundColor: "#9a9484", borderDash: [8, 5], borderWidth: 2, pointRadius: 0, tension: 0 }] : [])
       },
       options: {

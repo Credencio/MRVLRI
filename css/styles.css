@@ -440,3 +440,9 @@ body.no-motion *{animation:none!important;transition:none!important}
 .map-zoom button{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:19px;line-height:1;cursor:pointer;color:#1d2a24;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .map-zoom button:hover:not(:disabled){background:#eef3ef}.map-zoom button:disabled{opacity:.4;cursor:default}
 .map-zoom button[hidden]{display:none}
+
+/* interruptores de pilares nos gráficos */
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.pchip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--c);background:#fff;color:#1d2a24;border-radius:999px;padding:4px 11px;font-size:12.5px;cursor:pointer;font-family:inherit}
+.pchip i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.pchip.off{border-color:var(--line);color:#8a8a80;background:#f4f3ee;text-decoration:line-through}.pchip.off i{background:#cfcdc2}
