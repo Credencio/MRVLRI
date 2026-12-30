@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Catálogo LRI — pilares, indicadores, sub-indicadores e regras de classificação
+   Catálogo LRI: pilares, indicadores, sub-indicadores e regras de classificação
    Fonte: ficheiro "Barue-Vanduzi_dataset.xlsx", aba "SUSTAIN LHMI indicator data".
    Pontuação: 1 = Fraco/Poor, 2 = Moderado/Moderate, 3 = Bom/Good, 4 = Excelente/Excellent
    Regras:
@@ -118,7 +118,7 @@
     return null;
   }
 
-  // devolve { sub, assumed } — "assumed" = regra assumida por falta de correspondência
+  // devolve { sub, assumed }: "assumed" = regra assumida por falta de correspondência
   function matchSub(ind, text) {
     const t = " " + norm(text) + " ";
     let best = null, bestScore = 0;

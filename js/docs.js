@@ -1,4 +1,4 @@
-/* Biblioteca de documentos (lê data/documents.js) — pesquisa + filtro por categoria + descarregar */
+/* Biblioteca de documentos (lê data/documents.js): pesquisa + filtro por categoria + descarregar */
 (function () {
   const I = window.I18N, t = I.t, $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

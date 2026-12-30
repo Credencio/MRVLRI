@@ -1,16 +1,16 @@
 /* ==========================================================================
-   LRI · MRV — Configuração central
+   LRI · MRV: Configuração central
    Edite apenas este ficheiro para mudar links, campos ou limiares.
    ========================================================================== */
 window.LRI_CONFIG = {
-  // 1. Feature Service (ArcGIS Online) — camada 0 = MRV_LRI
+  // 1. Feature Service (ArcGIS Online): camada 0 = MRV_LRI
   featureService: "https://services8.arcgis.com/Yb7xytb4Ff2eEN6Y/arcgis/rest/services/survey123_e582f1eafa404ce8b70e5dbc8ec20e56_results/FeatureServer",
   layerId: 0,
 
-  // 2. Experience Builder (Validação — requer username/password ArcGIS Online)
+  // 2. Experience Builder (Validação: requer username/password ArcGIS Online)
   experienceUrl: "https://experience.arcgis.com/experience/2028fe91c0fe43bf849add5aa56da724",
 
-  // 3. Survey123 (Submissão de dados — sem login)
+  // 3. Survey123 (Submissão de dados: sem login)
   tableUrl: "https://fndsmoz.maps.arcgis.com/home/item.html?id=587a6421a972400aa48c88993611042c#overview", // submissão usando tabela (área restrita)
   surveyUrl: "https://survey123.arcgis.com/share/e582f1eafa404ce8b70e5dbc8ec20e56",
 
