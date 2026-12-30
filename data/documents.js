@@ -29,27 +29,6 @@ window.LRI_DOCUMENTS = {
   },
   "documents": [
     {
-      "id": "nbsap-biodiversty-strategy-and-plan-mocambique-2015-2035-port",
-      "file": "docs/nbsap-biodiversty-strategy-and-plan-mocambique-2015-2035-port.pdf",
-      "thumb": "assets/photos/nbsap-mya3brtc.jpg",
-      "category": "estrategia",
-      "title": {
-        "pt": "Biodiversty Strategy and Plan Mocambique 2015 (NBSAP)",
-        "en": "NBSAP Biodiversty Strategy and Plan Mocambique 2015 2035 Port"
-      },
-      "description": {
-        "pt": "A Estratégia e Plano de Acção para a Conservação da Diversidade Biológica (NBSAP: 2015- 2035) representa a política orientadora que, com objectivos de longo prazo (até 2035), pretende contrariar e combater a perda da biodiversidade em Moçambique, contribuindo directamente para a melhoria da qualidade de vida dos moçambicanos. A estratégia está assente em 11 princípios orientadores, 4 objectivos estratégicos e 20 metas, que estão em conformidade com as prioridades nacionais. As metas nacionais foram definidas com base nas Metas Globais de Aichi, levando em consideração o conhecimento actual da biodiversidade e a capacidade nacional",
-        "en": "The Strategy and Action Plan for the Conservation of Biological Diversity (NBSAP: 2015-2035) represents the guiding policy that, with long-term objectives (until 2035), aims to counter and combat biodiversity loss in Mozambique, directly contributing to improving the quality of life of Mozambicans. The strategy is based on 11 guiding principles, 4 strategic objectives, and 20 targets, which are in line with national priorities. The national targets were defined based on the Global Aichi Targets, taking into account current knowledge of biodiversity and national capacity."
-      },
-      "authors": "MITADER",
-      "publisher": "MITADER",
-      "year": "2015",
-      "language": "PT",
-      "pages": "129",
-      "size": "1,4 MB",
-      "license": ""
-    },
-    {
       "id": "lri-handbook-iucn-2026",
       "file": "docs/LRI-Handbook-IUCN-2026.pdf",
       "thumb": "docs/thumbs/LRI-Handbook-IUCN-2026.jpg",
