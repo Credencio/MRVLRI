@@ -85,7 +85,7 @@
   }
 
   // pontos de recolha (geometria do campo location_gps); seguem os filtros do painel (D.S.tableRecs)
-  const ptRad = () => { const r = Math.max(M.base[2] * 0.004, 0.012) * Math.sqrt(M.view[2] / M.base[2]); return [r, r * 0.25]; };
+  const ptRad = () => { const r = Math.max(M.base[2] * 0.004, 0.012) * Math.pow(M.view[2] / M.base[2], 0.8); return [r, r * 0.25]; };
   function pointsMarkup() {
     const recs = (D.S.tableRecs || []);
     M.pr = recs.filter((r) => r.lat != null && r.lon != null);
@@ -179,7 +179,7 @@
   };
   function applyView(v) {
     const b = M.full, svg = svgEl(); if (!svg || !b) return;
-    const w = Math.min(Math.max(v[2], M.base[2] / 40), maxW()), h = w * M.base[3] / M.base[2];
+    const w = Math.min(Math.max(v[2], M.base[2] / 300), maxW()), h = w * M.base[3] / M.base[2];
     // mantém o centro dentro da área do mapa
     const cx = Math.min(Math.max(v[0] + v[2] / 2, b[0]), b[2]), cy = Math.min(Math.max(v[1] + v[3] / 2, b[1]), b[3]);
     M.view = [cx - w / 2, cy - h / 2, w, h];
@@ -190,11 +190,11 @@
     svg.style.touchAction = zoomed ? "none" : "auto";
     svg.style.cursor = zoomed ? "grab" : "";
     const bt = (id) => document.getElementById(id);
-    if (bt("mz-in")) { bt("mz-in").disabled = M.view[2] <= M.base[2] / 40 * 1.001; bt("mz-out").disabled = M.view[2] >= maxW() * 0.999; bt("mz-reset").hidden = !(Math.abs(M.view[0] - M.base[0]) > 1e-3 || Math.abs(M.view[1] - M.base[1]) > 1e-3 || Math.abs(M.view[2] - M.base[2]) > 1e-3); }
+    if (bt("mz-in")) { bt("mz-in").disabled = M.view[2] <= M.base[2] / 300 * 1.001; bt("mz-out").disabled = M.view[2] >= maxW() * 0.999; bt("mz-reset").hidden = !(Math.abs(M.view[0] - M.base[0]) > 1e-3 || Math.abs(M.view[1] - M.base[1]) > 1e-3 || Math.abs(M.view[2] - M.base[2]) > 1e-3); }
   }
   function zoomBy(f, cx, cy) {
     const v = M.view; if (cx == null) { cx = v[0] + v[2] / 2; cy = v[1] + v[3] / 2; }
-    const w = Math.min(Math.max(v[2] * f, M.base[2] / 40), maxW()), k = w / v[2];
+    const w = Math.min(Math.max(v[2] * f, M.base[2] / 300), maxW()), k = w / v[2];
     applyView([cx - (cx - v[0]) * k, cy - (cy - v[1]) * k, w, v[3] * k]);
   }
   const toMap = (e) => { const r = svgEl().getBoundingClientRect(); return [M.view[0] + (e.clientX - r.left) / r.width * M.view[2], M.view[1] + (e.clientY - r.top) / r.height * M.view[3]]; };
