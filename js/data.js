@@ -50,7 +50,7 @@
     return j;
   }
 
-  // Só carrega registos VALIDADOS: nada de pendentes/rejeitados chega ao dashboard.
+  // Só carrega registos VALIDADOS — nada de pendentes/rejeitados chega ao dashboard.
   // cache curto na sessão do navegador (config.js: cacheMinutes, por omissão 10; 0 desliga)
   const TTL = (CFG.cacheMinutes != null ? +CFG.cacheMinutes : 10) * 60000;
   const CKEY = "lri_cache_v1";
@@ -94,7 +94,7 @@
     return { records: all.filter((r) => r.statusKey === "validated"), demo: false, at };
   }
 
-  // Contagem por estado (opcional: falha em silêncio se a camada pública só expõe validados)
+  // Contagem por estado (opcional — falha em silêncio se a camada pública só expõe validados)
   async function loadStatusCounts() {
     try {
       const p = new URLSearchParams({

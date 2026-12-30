@@ -12,7 +12,7 @@
     document.addEventListener("DOMContentLoaded", () => {
       const b = document.createElement("div");
       b.className = "preview-bar";
-      b.innerHTML = 'Pré-visualização: alterações ainda não publicadas · <a href="#gestao">Voltar à gestão</a>';
+      b.innerHTML = 'Pré-visualização — alterações ainda não publicadas · <a href="#gestao">Voltar à gestão</a>';
       document.body.prepend(b);
       document.body.classList.add("is-preview");
     });

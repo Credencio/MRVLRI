@@ -122,7 +122,7 @@ Bibliotecas (via CDN cdnjs, versões fixas): Chart.js 4.4.1 · jsPDF 2.5.1 · js
 
 ## Exportações
 
-* **Relatório PDF** (botão no Dashboard): cartões do LRI, indicadores de apoio, todos os gráficos, mapa de calor, tabelas, registos e metodologia, no idioma ativo e respeitando os filtros (ano/distrito).
+* **Relatório PDF** (botão no Dashboard): cartões do LRI, indicadores de apoio, todos os gráficos, mapa de calor, tabelas e metodologia (os registos individuais vão só no Excel/CSV), no idioma ativo e respeitando os filtros (ano/distrito).
 * **Dados Excel**: resumo, pilares, indicadores, sub-indicadores, mapa de calor e registos. **CSV** dos registos na tabela “Registos / dados”.
 
 ## Mapa de distritos

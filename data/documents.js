@@ -1,4 +1,4 @@
-/* Lista de documentos da aba "Documentos": editável em «Gestão do site» ou à mão. */
+/* Lista de documentos da aba "Documentos" — editável em «Gestão do site» ou à mão. */
 window.LRI_DOCUMENTS = {
   "_ajuda": "Para adicionar um documento: coloque o PDF em docs/ e acrescente um item a 'documents' (ou use: python tools/add_document.py ficheiro.pdf). Ver README.",
   "categories": {

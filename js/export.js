@@ -225,16 +225,6 @@
     h2(t("secValDist") + " / " + t("secScoreDist"));
     putPair("c-hist", "c-scores", t("secValDist"), t("secScoreDist"), 90);
 
-    // registos
-    const rr = recordRows();
-    h2(`${t("secRecords")} (${rr.body.length})`);
-    const keep = [0, 2, 4, 5, 6, 7, 8, 9, 12];
-    doc.autoTable(tableOpts({
-      head: [keep.map((i) => clean(rr.head[i]))], body: rr.body.map((r) => keep.map((i) => clean(typeof r[i] === "number" && i === 6 ? f2(r[i]) : r[i]))),
-      styles: { fontSize: 7, cellPadding: 1.2, lineColor: [225, 222, 211], lineWidth: 0.1 }
-    }));
-    y = doc.lastAutoTable.finalY + 4;
-
     // contribuição das instituições (antes da metodologia)
     putPair("c-inst", null, t("secInst"), "", 70);
 

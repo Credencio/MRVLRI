@@ -92,7 +92,7 @@
   }
   $("btn-refresh").onclick = () => load(true);
 
-  // ---- contagem por estado (Técnica): só aparece se a camada expuser todos os estados
+  // ---- contagem por estado (Técnica) — só aparece se a camada expuser todos os estados
   let counts = null;
   function renderCounts() {
     const el = $("status-counts");

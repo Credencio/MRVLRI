@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Motor de cálculo do LRI: só usa registos VALIDADOS.
+   Motor de cálculo do LRI — só usa registos VALIDADOS.
    sub-indicador = pontuação do valor médio  ·  indicador = média dos sub-indicadores
    pilar = média dos indicadores            ·  LRI = média dos pilares
    ========================================================================== */
