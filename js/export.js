@@ -98,9 +98,11 @@
     const LG = window.LRI_LOGOS || {};
     const logos = { moz: LG.moz || (await loadLogo("assets/logo-moz.svg")), sus: LG.sus || (await loadLogo("assets/logo-sustain.png")) };
     const putLogo = (lg, x, yy, h) => { if (lg) doc.addImage(lg.url, "PNG", x, yy, (h * lg.w) / lg.h, h); return lg ? (h * lg.w) / lg.h : 0; };
-    const PW = 210, PH = 297, M = 14, CW = PW - 2 * M;
+    let PW = 210, PH = 297; const M = 14; let CW = PW - 2 * M, land = false;
     let y = M;
-    const need = (h) => { if (y + h > PH - 16) { doc.addPage(); y = 22; } };
+    // muda a orientação a partir de uma página nova (a mapa de calor por ano é largo: paisagem)
+    const orient = (l) => { if (l === land) return; land = l; doc.addPage("a4", l ? "l" : "p"); PW = l ? 297 : 210; PH = l ? 210 : 297; CW = PW - 2 * M; y = 22; };
+    const need = (h) => { if (y + h > PH - 16) { doc.addPage("a4", land ? "l" : "p"); y = 22; } };
     const h2 = (txt) => { need(14); y += 3; doc.setFont("helvetica", "bold").setFontSize(13).setTextColor(31, 77, 58).text(clean(txt), M, y); y += 2; doc.setDrawColor(155, 211, 168).setLineWidth(0.5).line(M, y, M + CW, y); y += 5; };
     const para = (txt, size, color, indent) => {
       doc.setFont("helvetica", "normal").setFontSize(size || 9.5).setTextColor(...(color || [60, 70, 65]));
@@ -191,16 +193,18 @@
     // mapa de calor (distrito + total) e por ano
     const heat = (mode, title) => {
       const hd = D.heatData(m, mode); if (!hd.rows.length) return;
+      const wide = mode === "year";
+      orient(wide);
       h2(title);
       doc.autoTable(tableOpts({
         head: [[`${t("indicator")} / ${t("subIndicator")}`].concat(hd.cols.map((c) => clean(c.total ? t("total") : c.label)))],
         body: hd.rows.map((r) => [{ content: clean(r.type === "ind" ? `${r.ind.n}. ${iname(r.ind)}` : "   " + iname(r.sub)), styles: { fontStyle: r.type === "ind" ? "bold" : "normal", fillColor: r.type === "ind" ? [238, 243, 239] : 255 } }]
           .concat(r.cells.map((c) => (c ? { content: f2(c.score), styles: { fillColor: hex(CFG.classes.find((k) => k.key === c.cls).color), textColor: textOn(c.cls), halign: "center", fontStyle: "bold" } } : { content: "–", styles: { halign: "center", textColor: 170 } })))),
-        columnStyles: { 0: { cellWidth: 80 } }, alternateRowStyles: {}
-      }));
+        columnStyles: { 0: { cellWidth: wide ? 64 : 80 } }, alternateRowStyles: {}
+      }, wide ? { styles: { font: "helvetica", fontSize: 6.5, cellPadding: 0.6, overflow: "linebreak", lineColor: [225, 222, 211], lineWidth: 0.1 } } : {}));
       y = doc.lastAutoTable.finalY + 4;
     };
-    heat("district", t("secHeat")); if (m.colsY.length > 1) heat("year", t("secHeat") + " – " + t("heatByYear"));
+    heat("district", t("secHeat")); if (m.colsY.length > 1) heat("year", t("secHeat") + " – " + t("heatByYear")); orient(false);
 
     // tabelas
     h2(t("secSubTable"));
@@ -247,6 +251,7 @@
     const n = doc.getNumberOfPages();
     for (let i = 1; i <= n; i++) {
       doc.setPage(i); doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(130);
+      const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight();
       if (i > 1) { const w1 = putLogo(logos.moz, M, 5, 11); putLogo(logos.sus, M + w1 + 5, 6, 9); doc.setDrawColor(225, 222, 211).setLineWidth(0.3).line(M, 18, PW - M, 18); }
       doc.text(clean(`${t("appName")} · MRV`), M, PH - 8);
       doc.text(clean(`${t("pdfPage")} ${i}/${n}`), PW - M, PH - 8, { align: "right" });
