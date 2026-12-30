@@ -148,7 +148,7 @@
   function fit() {
     const host = $("map-svg"), svg = host && host.firstElementChild; if (!svg || !M.vb) return;
     const avail = host.clientWidth || (host.parentElement && host.parentElement.clientWidth) || window.innerWidth - 60;
-    const aspect = M.vb[2] / M.vb[3], maxH = window.innerWidth <= 860 ? 520 : 740;
+    const aspect = M.vb[2] / M.vb[3], maxH = window.innerWidth <= 860 ? 520 : Math.max(740, window.innerHeight - 100);
     let h = Math.min(maxH, avail / aspect), w = h * aspect;
     if (w > avail) { w = avail; h = w / aspect; }
     svg.setAttribute("width", Math.round(w)); svg.setAttribute("height", Math.round(h));

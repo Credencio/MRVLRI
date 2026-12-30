@@ -8,7 +8,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1600px;margin:0 auto;padding:0 16px}
 .skip{position:absolute;left:-999px;top:0;background:#fff;padding:8px 12px;z-index:100}.skip:focus{left:8px;top:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .muted{color:var(--muted)}.small{font-size:12.5px}
@@ -16,7 +16,7 @@ a{color:var(--brand2)}
 
 /* top bar */
 .topbar{background:var(--brand);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.topbar-in{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.topbar-in{max-width:1600px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
 .brand span{display:flex;flex-direction:column;line-height:1.15}.brand small{opacity:.75;font-size:12px}
 .nav{display:flex;gap:4px;margin-left:12px}
@@ -188,7 +188,7 @@ label.inline{display:flex}
 @media (max-width:480px){.doc{flex-direction:column}.doc .thumb{flex-basis:auto;width:150px}}
 
 /* mapa de distritos */
-.mapbox{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:20px;align-items:start}
+.mapbox{display:grid;grid-template-columns:minmax(300px,1.25fr) 1fr;gap:20px;align-items:start}
 .map-wrap{position:relative;display:flex;justify-content:center;background:#f7f6f1;border-radius:10px;padding:8px;min-width:0}
 .map-svg{width:100%;display:flex;justify-content:center}
 .map-svg svg{max-width:100%;display:block;flex:none}
@@ -310,7 +310,7 @@ table.pol td a{font-weight:600}
 :root{--radius:18px;--shadow:0 2px 4px rgba(20,40,30,.05),0 10px 30px rgba(20,40,30,.08)}
 body{background:var(--bg);position:relative}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 500px at 8% -5%,rgba(155,211,168,.35),transparent 60%),radial-gradient(700px 500px at 100% 20%,rgba(43,127,181,.12),transparent 60%),radial-gradient(800px 600px at 40% 110%,rgba(232,163,23,.10),transparent 60%)}
-.topbar{position:sticky;top:10px;margin:10px auto 0;width:calc(100% - 24px);max-width:1280px;border-radius:22px;background:rgba(31,77,58,.93);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(20,40,30,.25);border:1px solid rgba(255,255,255,.12)}
+.topbar{position:sticky;top:10px;margin:10px auto 0;width:calc(100% - 24px);max-width:1600px;border-radius:22px;background:rgba(31,77,58,.93);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(20,40,30,.25);border:1px solid rgba(255,255,255,.12)}
 .topbar-in{max-width:none;padding:8px 14px}
 .topbar.scrolled{box-shadow:0 14px 36px rgba(20,40,30,.35)}
 .nav a{position:relative;overflow:hidden}
